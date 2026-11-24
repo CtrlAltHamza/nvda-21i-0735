@@ -6,7 +6,7 @@ Double-click `Activity.cmd` to open PowerShell with Python, the local CLI tools,
 .\Start-Activity.ps1 Status
 python -m pytest -q
 .\Linux-Python.ps1 -m dvc repro --force
-.\Linux-Python.ps1 -m mlflow server --host 127.0.0.1 --port 5000 --backend-store-uri sqlite:///mlflow.db
+.\Linux-Python.ps1 -m mlflow server --host 127.0.0.1 --port 5000 --workers 1 --backend-store-uri sqlite:///mlflow.db
 ```
 
 ## Local services

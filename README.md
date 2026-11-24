@@ -5,20 +5,23 @@ Double-click `Activity.cmd` to open PowerShell with Python, the local CLI tools,
 ```powershell
 .\Start-Activity.ps1 Status
 python -m pytest -q
-python train.py
-dvc repro
-mlflow server --host 127.0.0.1 --port 5000 --backend-store-uri sqlite:///mlflow.db
+.\Linux-Python.ps1 -m dvc repro --force
+.\Linux-Python.ps1 -m mlflow server --host 127.0.0.1 --port 5000 --backend-store-uri sqlite:///mlflow.db
 ```
 
 ## Local services
 
 Run the corresponding mode via `.\Start-Activity.ps1 <mode>` from the activity shell. The launchers use existing images. Run `Prepare.ps1` ahead of class if a dependency or image is missing. Run the services you need.
 
+This machine also has Windows and Linux wheels in `.cache/wheelhouse`. If the Windows environment needs repair without network access, run `.tools/uv.exe pip sync --offline --no-index --find-links .cache/wheelhouse --python .venv/Scripts/python.exe requirements.txt`.
+
+`Linux-Python.ps1` uses the workspace Python environment in the existing Ubuntu 24.04 WSL distribution. Use it for DVC, scikit-learn training, and MLflow. Windows application control blocked native libraries used by DVC and scikit-learn. The Windows environment runs the API tests.
+
 | Mode | What you can use |
 | --- | --- |
 | Observe | FastAPI at http://localhost:8000/docs, Prometheus at http://localhost:9090, Grafana at http://localhost:3000, Jaeger at http://localhost:16686, Alertmanager at http://localhost:9093 |
 | Kubernetes | A local kind cluster with two API replicas. Use the isolated kubeconfig at `.cache/kubeconfig`. |
-| Airflow | Airflow at http://localhost:8080. Find the generated standalone sign-in details in `docker compose -f compose.airflow.yaml logs airflow`. Trigger `activity_training` in the UI. |
+| Airflow | Airflow at http://localhost:8080. Find the generated standalone sign-in details with `docker compose -f compose.airflow.yaml exec airflow cat /opt/airflow/simple_auth_manager_passwords.json.generated`. Trigger `activity_training` in the UI. |
 | Stop | Stop this workspace's Compose services and delete its kind cluster. Compose volumes persist. |
 
 Use this request to produce a trace and increment the sample prediction counter.

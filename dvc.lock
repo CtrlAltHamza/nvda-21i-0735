@@ -1,0 +1,10 @@
+schema: '2.0'
+stages:
+  train:
+    cmd: python train.py
+    deps:
+    - path: train.py
+      hash: md5
+      md5: c0b34994ef6d7ddfbd73b5339fd9510b
+      size: 1072
+      isexec: true

@@ -23,9 +23,22 @@ foreach ($name in @('requirements','requirements.api')) {
 if (!(Test-Path .venv/Scripts/python.exe)) { Run .tools/uv.exe venv --python 3.12 .venv }
 Run .tools/uv.exe pip sync --python .venv/Scripts/python.exe requirements.txt
 Run .venv/Scripts/python.exe -m pytest -q
+if (!(Test-Path .cache/linux-venv/bin/python)) {
+    Run wsl.exe -d Ubuntu-24.04 -- python3 -m venv --without-pip --copies .cache/linux-venv
+}
+$linuxLock = '.cache/requirements.linux.txt'
+Get-Content requirements.txt | Where-Object { $_ -notmatch '^pywin32==|^pywinpty==' } |
+    Set-Content $linuxLock -Encoding ascii
+Get-Content requirements.linux.in | Add-Content $linuxLock -Encoding ascii
+$pipWheel = Get-ChildItem .cache/python -Recurse -File -Filter 'pip-*.whl' | Select-Object -First 1
+$relativeWheel = (Resolve-Path -Relative -LiteralPath $pipWheel.FullName).Replace('\','/')
+$pipArgs = @('install', '--find-links', '.cache/wheelhouse', '-r', $linuxLock)
+New-Item -ItemType Directory -Force .cache/wheelhouse | Out-Null
+Run wsl.exe -d Ubuntu-24.04 -- env "PYTHONPATH=$relativeWheel" .cache/linux-venv/bin/python -m pip @pipArgs
+Run wsl.exe -d Ubuntu-24.04 -- env "PYTHONPATH=$relativeWheel" .cache/linux-venv/bin/python -m pip install --no-index $relativeWheel
 if (!(Test-Path .dvc/config)) {
     if (!(Test-Path .git)) { Run git init -b main }
-    Run .venv/Scripts/dvc.exe init
+    Run powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./Linux-Python.ps1 -m dvc init
 }
 if (!(Test-Path requirements.promptql.txt)) {
     Run .tools/uv.exe pip compile requirements.promptql.in --constraint requirements.api.txt --python-version 3.12 --no-header -o requirements.promptql.txt
@@ -45,7 +58,8 @@ if (!(Test-Path .tools/ddn.exe)) {
     Move-Item .cache/ddn.exe .tools/ddn.exe
 }
 if (!(Test-Path .tools/kind.exe)) {
-    Run curl.exe -fsSL --retry 2 https://kind.sigs.k8s.io/dl/v0.30.0/kind-windows-amd64 -o .tools/kind.exe
+    Run curl.exe -fsSL --retry 2 https://kind.sigs.k8s.io/dl/v0.30.0/kind-windows-amd64 -o .cache/kind.exe
+    Move-Item .cache/kind.exe .tools/kind.exe
 }
 if (!(Test-Path .tools/helm.exe)) {
     Run curl.exe -fsSL --retry 2 https://get.helm.sh/helm-v3.18.6-windows-amd64.zip -o .cache/helm.zip
@@ -53,7 +67,8 @@ if (!(Test-Path .tools/helm.exe)) {
     Copy-Item .cache/helm/windows-amd64/helm.exe .tools/helm.exe
 }
 if (!(Test-Path .tools/kubectl.exe)) {
-    Run curl.exe -fsSL --retry 2 https://dl.k8s.io/release/v1.34.0/bin/windows/amd64/kubectl.exe -o .tools/kubectl.exe
+    Run curl.exe -fsSL --retry 2 https://dl.k8s.io/release/v1.34.0/bin/windows/amd64/kubectl.exe -o .cache/kubectl.exe
+    Move-Item .cache/kubectl.exe .tools/kubectl.exe
 }
 foreach ($repo in @('student-ml-api','mlops-cd-demo','mlops-agent')) {
     if (!(Test-Path ".references/$repo/.git")) {

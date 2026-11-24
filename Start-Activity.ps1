@@ -19,6 +19,7 @@ if ((docker info --format '{{.OSType}}' 2>$null) -ne 'linux') {
 switch ($Mode) {
     Status {
         Run .venv/Scripts/python.exe -m pytest -q
+        Run powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./Linux-Python.ps1 -m dvc version
         Run docker compose config --quiet
         Run docker image inspect --format '{{.RepoTags}}' mlops-activity-api:local prom/prometheus:v3.5.0 prom/alertmanager:v0.28.1 grafana/grafana:12.1.1 jaegertracing/all-in-one:1.69.0 otel/opentelemetry-collector:0.131.0 kindest/node:v1.34.0 mlops-activity-airflow:local
         Run .tools/kind.exe --version
@@ -41,6 +42,9 @@ switch ($Mode) {
             Run docker image inspect --format '{{.Id}}' kindest/node:v1.34.0
             Run .tools/kind.exe create cluster --name activity --image kindest/node:v1.34.0 --wait 120s
         } else {
+            if ((Run docker inspect --format '{{.State.Running}}' activity-control-plane) -eq 'false') {
+                Run docker start activity-control-plane
+            }
             Run .tools/kind.exe export kubeconfig --name activity
         }
         Run .tools/kind.exe load docker-image mlops-activity-api:local --name activity

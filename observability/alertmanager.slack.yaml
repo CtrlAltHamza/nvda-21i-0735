@@ -1,0 +1,11 @@
+route:
+  receiver: slack
+  group_wait: 5s
+receivers:
+  - name: slack
+    slack_configs:
+      - api_url_file: /run/secrets/slack_webhook
+        channel: "#mlops-alerts"
+        send_resolved: true
+        title: '{{ .Status | toUpper }} {{ .CommonLabels.alertname }}'
+        text: '{{ .CommonAnnotations.summary }}'

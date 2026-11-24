@@ -1,0 +1,48 @@
+# MLOps classroom workspace
+
+Double-click `Activity.cmd` to open PowerShell with Python, the local CLI tools, and the isolated Kubernetes configuration ready. The launcher starts Docker Desktop when needed. The workspace uses a portable Python 3.12 environment at `.venv`, with downloaded tools in `.tools` and reference assignments in `.references`.
+
+```powershell
+.\Start-Activity.ps1 Status
+python -m pytest -q
+python train.py
+dvc repro
+mlflow server --host 127.0.0.1 --port 5000 --backend-store-uri sqlite:///mlflow.db
+```
+
+## Local services
+
+Run the corresponding mode via `.\Start-Activity.ps1 <mode>` from the activity shell. The launchers use existing images. Run `Prepare.ps1` ahead of class if a dependency or image is missing. Run the services you need.
+
+| Mode | What you can use |
+| --- | --- |
+| Observe | FastAPI at http://localhost:8000/docs, Prometheus at http://localhost:9090, Grafana at http://localhost:3000, Jaeger at http://localhost:16686, Alertmanager at http://localhost:9093 |
+| Kubernetes | A local kind cluster with two API replicas. Use the isolated kubeconfig at `.cache/kubeconfig`. |
+| Airflow | Airflow at http://localhost:8080. Find the generated standalone sign-in details in `docker compose -f compose.airflow.yaml logs airflow`. Trigger `activity_training` in the UI. |
+| Stop | Stop this workspace's Compose services and delete its kind cluster. Compose volumes persist. |
+
+Use this request to produce a trace and increment the sample prediction counter.
+
+```powershell
+Invoke-RestMethod http://localhost:8000/predict -Method Post -ContentType application/json -Body '{"value":10}'
+```
+
+In Prometheus, try `up{job="activity-api"}` and `rate(predictions_total[1m])`. In Jaeger, search for the `activity-api` service. Grafana has Prometheus and Jaeger data sources preconfigured. The initial local Grafana sign-in is `admin` / `admin`.
+
+For an SRE drill, run `docker compose stop api`, watch the `ActivityApiDown` alert in Prometheus, then run `docker compose start api` and confirm recovery. Use `kubectl rollout status`, `kubectl describe`, `kubectl logs`, and `kubectl rollout undo` for Kubernetes troubleshooting and rollbacks. Pass `--kubeconfig .cache/kubeconfig` to these commands.
+
+## GitHub
+
+For a new private GitHub repo, run `gh auth status`, then publish the current branch using `powershell -NoProfile -ExecutionPolicy Bypass -File .\Publish.ps1 <repository-name>`. For an instructor-provided repo, add its URL as `origin` and use `git push -u origin main`. The CI workflow runs tests and builds the image. Pushing a version tag such as `v1.0.0` runs the GHCR publication workflow. GitHub pushes, hosted Actions, and GHCR require internet access.
+
+## Slack alerts
+
+The default Observe mode routes alerts to the local Alertmanager UI. When you have a Slack incoming webhook, save its URL as the only line in the ignored `.cache/slack-webhook.txt` file. Set the channel label in `observability/alertmanager.slack.yaml` to the Slack channel linked to that webhook. Launch Observe with `-Slack` to send firing and resolved notifications. Use the SRE drill above to exercise the route. [Slack incoming webhooks](https://api.slack.com/messaging/webhooks)
+
+## Hasura PromptQL
+
+The activity shell includes the Hasura DDN CLI. The PromptQL Python SDK has a separate environment. Once you have a Hasura project with a connected data source, set `PROMPTQL_API_KEY` in your terminal. Set `PROMPTQL_BUILD_VERSION` if the project uses a specific build, and `PROMPTQL_API_BASE_URL` if it has a private endpoint. Query the project with the command below. The hosted service requires network access. [Hasura DDN CLI](https://hasura.io/docs/3.0/reference/cli/installation/) · [Hasura PromptQL SDK](https://github.com/hasura/promptql-python-sdk)
+
+```powershell
+.\.cache\promptql\Scripts\python.exe promptql_query.py 'Which tables can I query?'
+```

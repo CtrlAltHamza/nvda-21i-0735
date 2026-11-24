@@ -1,0 +1,14 @@
+.cache/
+.tools/
+.venv/
+.references/
+.env
+.env.*
+!.env.example
+__pycache__/
+.pytest_cache/
+mlruns/
+mlartifacts/
+*.db
+*.joblib
+kubeconfig*

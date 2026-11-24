@@ -1,0 +1,9 @@
+services:
+  alertmanager:
+    volumes:
+      - ./observability/alertmanager.slack.yaml:/etc/alertmanager/alertmanager.yml:ro
+    secrets:
+      - slack_webhook
+secrets:
+  slack_webhook:
+    file: ./.cache/slack-webhook.txt

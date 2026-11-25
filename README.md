@@ -34,9 +34,15 @@ In Prometheus, try `up{job="activity-api"}` and `rate(predictions_total[1m])`. I
 
 For an SRE drill, run `docker compose stop api`, watch the `ActivityApiDown` alert in Prometheus, then run `docker compose start api` and confirm recovery. Use `kubectl rollout status`, `kubectl describe`, `kubectl logs`, and `kubectl rollout undo` for Kubernetes troubleshooting and rollbacks. Pass `--kubeconfig .cache/kubeconfig` to these commands.
 
+## Claude API backup
+
+Claude Code is installed on this laptop. If you still have Anthropic API credit, open `Activity.cmd` and run `.\Claude-Backup.ps1` from this folder. Paste your API key at the hidden prompt. The launcher uses it only for that process and clears it when you exit; it does not save the key in this repository. In Claude Code, run `/usage` to see this session's estimated cost. Check your actual remaining credit at [Claude Console Billing](https://platform.claude.com/settings/billing). API usage requires internet access and uses your credit; it does not increase your Codex limit. [Claude Code setup](https://code.claude.com/docs/en/setup) · [Cost tracking](https://code.claude.com/docs/en/costs)
+
+For a quick, low cost test, run `.\Claude-Backup.ps1 --model haiku` and ask it to summarize `README.md`. For harder coding work, use `.\Claude-Backup.ps1 --model sonnet`. You can switch models inside Claude Code with `/model`.
+
 ## GitHub
 
-For a new private GitHub repo, run `gh auth status`, then publish the current branch using `powershell -NoProfile -ExecutionPolicy Bypass -File .\Publish.ps1 <repository-name>`. For an instructor-provided repo, add its URL as `origin` and use `git push -u origin main`. The CI workflow runs tests and builds the image. Pushing a version tag such as `v1.0.0` runs the GHCR publication workflow. GitHub pushes, hosted Actions, and GHCR require internet access.
+The private `mlops_activity` repository is already initialized and configured as `origin`. During class, save your changes with `git add .`, `git commit -m "Describe your work"`, and `git push`. Check `git status` before committing so local data and credentials stay out of the repo. The CI workflow runs tests and builds the image. Pushing a version tag such as `v1.0.0` runs the GHCR publication workflow. GitHub pushes, hosted Actions, and GHCR require internet access.
 
 ## Slack alerts
 

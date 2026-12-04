@@ -44,6 +44,10 @@ For a quick, low cost test, run `.\Claude-Backup.ps1 --model haiku` and ask it t
 
 The private `mlops_activity` repository is already initialized and configured as `origin`. During class, save your changes with `git add .`, `git commit -m "Describe your work"`, and `git push`. Check `git status` before committing so local data and credentials stay out of the repo. The CI workflow runs tests and builds the image. Pushing a version tag such as `v1.0.0` runs the GHCR publication workflow. GitHub pushes, hosted Actions, and GHCR require internet access.
 
+## AWS
+
+The AWS CLI and Agent Toolkit are installed for the `mlops-project` profile. The project's selected Region is `ap-southeast-2`. The Agent Toolkit connects through its `us-east-1` service endpoint. Run `aws sts get-caller-identity --profile mlops-project` to check access. If the session expires, run `aws login --region ap-southeast-2 --profile mlops-project` and complete the browser sign-in. Use `--profile mlops-project` and `--region ap-southeast-2` with project resource commands. AWS CLI sign-in credentials last 12 hours and can be renewed for up to 90 days without browser re-authentication. No AWS credentials are stored in this repository.
+
 ## Slack alerts
 
 The default Observe mode routes alerts to the local Alertmanager UI. When you have a Slack incoming webhook, save its URL as the only line in the ignored `.cache/slack-webhook.txt` file. Set the channel label in `observability/alertmanager.slack.yaml` to the Slack channel linked to that webhook. Launch Observe with `-Slack` to send firing and resolved notifications. Use the SRE drill above to exercise the route. [Slack incoming webhooks](https://api.slack.com/messaging/webhooks)

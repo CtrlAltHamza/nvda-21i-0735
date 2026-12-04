@@ -8,10 +8,20 @@ function Run($Program) {
     & $Program @args
     if ($LASTEXITCODE -ne 0) { throw "$Program failed with exit code $LASTEXITCODE" }
 }
-if ((docker info --format '{{.OSType}}' 2>$null) -ne 'linux') {
+function Test-DockerReady {
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $engine = docker info --format '{{.OSType}}' 2>$null
+        return ($LASTEXITCODE -eq 0 -and $engine -eq 'linux')
+    } finally {
+        $ErrorActionPreference = $previousPreference
+    }
+}
+if (-not (Test-DockerReady)) {
     Run docker desktop start --detach
     $deadline = (Get-Date).AddMinutes(3)
-    while ((docker info --format '{{.OSType}}' 2>$null) -ne 'linux') {
+    while (-not (Test-DockerReady)) {
         if ((Get-Date) -gt $deadline) { throw 'Docker Desktop Linux engine did not become ready.' }
         Start-Sleep 3
     }

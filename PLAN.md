@@ -19,6 +19,6 @@ The instructor's replay URL, session ID, bearer token, and Slack destination are
 - [x] Train two chronological model candidates, retain MLflow artifacts, reject v1, promote v2, and verify leakage and fallback tests.
 - [x] Implement and test autonomous replay, prediction persistence, data-quality abstention, and drift response.
 - [x] Verify Compose startup, published API endpoints, container tests, and CI build.
-- [ ] Verify versioned GHCR publication.
+- [x] Verify versioned GHCR publication in workflow run 47492072870.
 - [ ] Verify monitoring dashboard and Slack alert delivery.
 - [ ] Complete challenge evidence and final submission metadata.

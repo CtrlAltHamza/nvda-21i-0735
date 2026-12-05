@@ -12,7 +12,7 @@ Individual MLOps open lab for roll number **21i-0735**. The [instructor specific
 | Experiments | Two genuine MLflow runs in `evidence/mlruns`; `nvda-v2` passed the Brier quality gate and is the serving model |
 | Replay service | Authenticated polling, prediction or abstention, persistent receipts, agent evidence, drift checks, and retraining in `src/agent.py` |
 | Inspection API | `/health`, `/ready`, `/prediction/latest`, `/agent/status`, and `/metrics` on port 8000 |
-| Deployment | Python 3.12 container and Docker Compose with persistent `evidence/` mount |
+| Deployment | Python 3.12 container, Docker Compose with persistent `evidence/` mount, and verified GHCR publication |
 
 The supplied `all_stocks_5yr.csv` is copied to the ignored `data/source/` folder on this workstation. Its SHA-256 is `6aea253cd19de60b568143991aaf1fa482456565c389205658d236e595e716cf`. The Git repository contains the two DVC cache objects needed to reproduce `data/nvda.csv` without that original multi-symbol file. The serving model and its hash, data revision, MLflow run, cutoff, and metrics are in `evidence/model-manifest.json`. `PLAN.md` and `DECISIONS.md` document the sequence and fixed policies.
 
@@ -56,6 +56,6 @@ Claude Code is available as a separate backup coding assistant through `Claude-B
 
 ## Git and evaluation evidence
 
-Commits are authored as `CtrlAltHamza`. The initial plan, two data versions, two MLflow runs, model gate, and replay service have separate commits. CI runs tests and builds the image on pushes. Later milestones will verify registry publication, monitoring, Slack alert delivery, the individualized challenge, and final submission metadata. The public repository is [CtrlAltHamza/nvda-21i-0735](https://github.com/CtrlAltHamza/nvda-21i-0735).
+Commits are authored as `CtrlAltHamza`. The initial plan, two data versions, two MLflow runs, model gate, replay service, and image publication have separate commits. CI runs tests and builds the image on pushes. [Workflow run 47492072870](https://github.com/CtrlAltHamza/nvda-21i-0735/actions/runs/47492072870) passed its tests, image build, and registry push. Later milestones will verify monitoring, Slack alert delivery, the individualized challenge, and final submission metadata. The public repository is [CtrlAltHamza/nvda-21i-0735](https://github.com/CtrlAltHamza/nvda-21i-0735).
 
 The publication workflow reruns tests and builds the image before pushing `ghcr.io/ctrlalthamza/nvda-21i-0735:sha-<commit-sha>`. Main-branch builds also update `:latest`; a `v*.*.*` tag publishes its matching version tag. GitHub's workflow token supplies registry access, so the repository contains no registry password.

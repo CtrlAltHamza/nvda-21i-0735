@@ -32,6 +32,8 @@ docker compose logs api
 
 The local API is available at http://localhost:8000/docs. `/prediction/latest` returns 404 until a prediction or abstention has been attempted. The replay agent stores raw snapshots and JSON Lines traces under persistent `evidence/runtime/`. That directory is ignored by Git. Never commit instructor tokens, Slack webhooks, or the live `.env`.
 
+The image packages the current DVC data object at `/app/data/nvda.csv`, which is the same path used by container tests and offline training.
+
 ```powershell
 make test
 make train

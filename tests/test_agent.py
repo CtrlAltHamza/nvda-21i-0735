@@ -142,9 +142,30 @@ def test_drift_queues_retraining_and_records_gate(tmp_path):
     assert any(event["action"] == "TRAIN" and event["outcome"] == "STARTED" for event in events)
     assert any(event["action"] == "QUALITY_CHECK" for event in events)
     assert any(event["action"] in ("PROMOTE", "REJECT") for event in events)
-    assert all(event["details"]["label_cutoff"] == shifted[-2]["date"] for event in events if event["action"] == "RETRAIN_REQUESTED")
+    assert all(event["details"]["label_cutoff"] == shifted[-1]["date"] for event in events if event["action"] == "RETRAIN_REQUESTED")
+    assert all(event["details"]["label_cutoff"] == shifted[-1]["date"] for event in events if event["action"] == "TRAIN" and event["outcome"] == "STARTED")
     assert client.predictions[0]["drift_detected"] is True
     assert agent.store.event("local-test", "evt-1")["receipt"]["status"] == "ACCEPTED"
+
+
+def test_repaired_snapshot_updates_settled_outcome(tmp_path):
+    bars = read_csv("data/nvda.csv")[-750:]
+    session = make_session(bars)
+    snapshot = {"session_id": session["session_id"], "event_id": session["event_id"], "as_of": session["as_of"], "bars": bars}
+    agent, _ = make_agent(tmp_path, snapshot)
+    agent.process_open(session)
+
+    reference_close = bars[-1]["close"]
+    next_bar = {"date": "2018-02-08", "open": reference_close, "high": reference_close * 1.2,
+                "low": reference_close * 0.8, "close": reference_close * 1.1, "volume": 100000000}
+    agent.settle_outcomes([*bars[-2:], next_bar])
+    first_truth = agent.store.event("local-test", "evt-1")["settled"]["truth_up"]
+
+    repaired_bar = {**next_bar, "close": reference_close * 0.9}
+    agent.settle_outcomes([*bars[-2:], repaired_bar])
+    corrected = agent.store.event("local-test", "evt-1")["settled"]
+    assert first_truth == 1
+    assert corrected["truth_up"] == 0
 
 
 def test_market_client_uses_bearer_authentication():

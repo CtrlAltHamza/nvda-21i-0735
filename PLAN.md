@@ -27,4 +27,5 @@ The instructor's replay URL, session ID, and bearer token are expected later. De
 - [x] Add required submission metadata, AI interaction evidence, architecture, and honest challenge status.
 - [x] Deploy the offline API on EC2 in `ap-southeast-2` and verify public health, readiness, model version, and API documentation.
 - [x] Stop the EC2 instance after the user confirmed the public pages in their browser.
+- [x] Reconcile repaired snapshot outcomes and align retraining evidence with the actual label observation cutoff; verify data-quality cases and 26 container tests.
 - [ ] Complete challenge evidence and final submission metadata.

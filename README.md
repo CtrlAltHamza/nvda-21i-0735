@@ -56,4 +56,6 @@ Claude Code is available as a separate backup coding assistant through `Claude-B
 
 ## Git and evaluation evidence
 
-Commits are authored as `CtrlAltHamza`. The initial plan, two data versions, two MLflow runs, model gate, and replay service have separate commits. CI runs tests and builds the image on pushes. Later milestones will verify registry publication, monitoring, Slack alert delivery, the individualized challenge, and final submission metadata. The public repository will be named `nvda-21i-0735`.
+Commits are authored as `CtrlAltHamza`. The initial plan, two data versions, two MLflow runs, model gate, and replay service have separate commits. CI runs tests and builds the image on pushes. Later milestones will verify registry publication, monitoring, Slack alert delivery, the individualized challenge, and final submission metadata. The public repository is [CtrlAltHamza/nvda-21i-0735](https://github.com/CtrlAltHamza/nvda-21i-0735).
+
+The publication workflow reruns tests and builds the image before pushing `ghcr.io/ctrlalthamza/nvda-21i-0735:sha-<commit-sha>`. Main-branch builds also update `:latest`; a `v*.*.*` tag publishes its matching version tag. GitHub's workflow token supplies registry access, so the repository contains no registry password.

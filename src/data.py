@@ -15,6 +15,8 @@ def validate_bar(bar):
         trading_date = date.fromisoformat(str(bar["date"]))
         if trading_date.isoformat() != bar["date"]:
             raise ValueError("date must be YYYY-MM-DD")
+        if any(isinstance(bar[key], bool) for key in ("open", "high", "low", "close")):
+            raise ValueError("boolean price")
         values = {key: float(bar[key]) for key in ("open", "high", "low", "close")}
         if any(not math.isfinite(value) or value <= 0 for value in values.values()):
             raise ValueError("prices must be finite and positive")

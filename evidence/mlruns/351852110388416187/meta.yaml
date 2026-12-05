@@ -1,0 +1,9 @@
+artifact_location: file:///mnt/d/Mlops_Activity%28project%29/evidence/mlruns/351852110388416187
+creation_time: 1796449577229
+effective_trace_archival_retention: null
+experiment_id: '351852110388416187'
+last_update_time: 1796449577229
+lifecycle_stage: active
+name: nvda-direction
+trace_location: null
+workspace: default

@@ -16,7 +16,7 @@ The instructor's replay URL, session ID, bearer token, and Slack destination are
 - [x] Read the instructor specification and inspect the supplied CSV schema.
 - [x] Extract and validate the first 1,000 NVDA sessions; package its DVC object.
 - [x] Expand to all 1,259 NVDA sessions and package the second DVC object.
-- [ ] Train and evaluate the model with MLflow lineage.
+- [x] Train two chronological model candidates, retain MLflow artifacts, reject v1, promote v2, and verify leakage and fallback tests.
 - [ ] Implement and test autonomous replay.
 - [ ] Verify deployment, CI, registry publishing, and monitoring.
 - [ ] Complete challenge evidence and final submission metadata.

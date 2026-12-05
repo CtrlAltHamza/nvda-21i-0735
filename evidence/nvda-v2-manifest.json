@@ -1,0 +1,33 @@
+{
+  "model_version": "nvda-v2",
+  "model_path": "evidence/models/nvda-v2.joblib",
+  "model_sha256": "5a3843916b487db34b41f0c1e00c680aad80bcd878bcbcde1574dae732cc53fb",
+  "trained_through": "2018-02-07",
+  "data_sha256": "7d6111d0d9ec78b6b310038e1a65dd78ac76769dde5d3c96e46cdef531e17d48",
+  "dvc_revision": "42b763422347afac23e5491c4f9b03a7",
+  "mlflow_run_id": "dae92163126543cd85a5909a55c18342",
+  "metrics": {
+    "validation": {
+      "accuracy": 0.521505376344086,
+      "balanced_accuracy": 0.4947674418604651,
+      "brier": 0.2518344716177639,
+      "coverage": 1.0
+    },
+    "test": {
+      "accuracy": 0.5967741935483871,
+      "balanced_accuracy": 0.5369099727907252,
+      "brier": 0.24355742101602446,
+      "coverage": 1.0
+    },
+    "baseline_test": {
+      "accuracy": 0.5752688172043011,
+      "balanced_accuracy": 0.5,
+      "brier": 0.24594243186821368,
+      "coverage": 1.0
+    },
+    "train_end": "2016-08-15",
+    "validation_end": "2017-05-11",
+    "test_end": "2018-02-06",
+    "test_count": 186
+  }
+}

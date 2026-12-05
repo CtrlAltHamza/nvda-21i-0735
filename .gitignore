@@ -12,4 +12,11 @@ mlruns/
 mlartifacts/
 *.db
 *.joblib
+!evidence/models/*.joblib
+!evidence/mlruns/
+!evidence/mlruns/**
+evidence/runtime/
+evidence/predictions.jsonl
+evidence/agent_events.jsonl
+evidence/agent_receipts.jsonl
 kubeconfig*

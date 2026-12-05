@@ -17,4 +17,10 @@ Docker Compose is the required evaluation entry point. The public HTTP API and t
 - Approved Slack destination and webhook for delivery evidence.
 - Individual engineering challenge issued during the lab.
 
-Model features, drift thresholds, retraining and promotion criteria will be recorded here when their executable implementation is verified. This avoids documenting a policy that the code does not actually enforce.
+## Prediction model and quality gate
+
+At the close of each visible session, the classifier uses only that session and earlier bars. Features are prior 1/3/5/10-session close returns, intraday return, high-low range as a fraction of close, and the log-volume ratio to the preceding five sessions. A standardized logistic regression provides a probability and is CPU-friendly. Labels compare the following *observed trading session's* close against the feature session close. The final visible row has no label. A chronological 70/15/15 train/validation/test split keeps future observations out of model selection. The model is then fitted on all currently labeled examples for serving.
+
+The fixed quality gate accepts a candidate when held-out test Brier score is no more than 0.005 above the historical UP-frequency baseline on that same test period. This tolerance allows small-sample noise while rejecting material degradation. The first 1,000-row candidate scored 0.255545 versus baseline 0.246063 and was rejected. The full 1,259-row candidate scored 0.243557 versus baseline 0.245942 and was promoted. The serving pointer is atomically replaced only after a passing gate and hash-verified artifact load. The rejected candidate remains in the MLflow and promotion evidence. This historical holdout is only a development estimate; replay outcomes remain unknown.
+
+Drift and retraining policy will be recorded when the autonomous implementation is verified.

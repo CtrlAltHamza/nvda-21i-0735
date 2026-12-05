@@ -1,0 +1,14 @@
+artifact_uri: file:///mnt/d/Mlops_Activity%28project%29/evidence/mlruns/351852110388416187/200b0d3c94ce4a78ae9e3a104408f8e0/artifacts
+end_time: 1796449592071
+entry_point_name: ''
+experiment_id: '351852110388416187'
+lifecycle_stage: active
+run_id: 200b0d3c94ce4a78ae9e3a104408f8e0
+run_name: nvda-v1
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1796449586926
+status: 3
+tags: []
+user_id: hk121

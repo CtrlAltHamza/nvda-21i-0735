@@ -10,6 +10,16 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Linux-Python.ps1 -m dv
 .\.venv\Scripts\python.exe -m pytest tests/test_data.py -q
 ```
 
+## Model evidence
+
+`train.py` builds past-only features and next-session direction labels. It records each candidate with parameters, dataset hash, chronological validation/test metrics, and a model artifact in `evidence/mlruns`. `promote.py` applies the fixed Brier quality gate from `src/lifecycle.py`. The first candidate was rejected and `nvda-v2` is the current serving model in `evidence/model-manifest.json`. `evidence/promotion.jsonl` records both decisions. Full policy rationale and measured values are in `DECISIONS.md`.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Linux-Python.ps1 train.py --version nvda-v2
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Linux-Python.ps1 promote.py evidence/nvda-v2-manifest.json
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Linux-Python.ps1 -m pytest tests/test_data.py tests/test_model.py tests/test_lifecycle.py -q
+```
+
 Double-click `Activity.cmd` to open PowerShell with Python, the local CLI tools, and the isolated Kubernetes configuration ready. The launcher starts Docker Desktop when needed. The workspace uses a portable Python 3.12 environment at `.venv`, with downloaded tools in `.tools` and reference assignments in `.references`.
 
 ```powershell

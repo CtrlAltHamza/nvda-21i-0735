@@ -1,4 +1,5 @@
 FROM python:3.12-slim
+LABEL org.opencontainers.image.source="https://github.com/CtrlAltHamza/nvda-21i-0735"
 WORKDIR /app
 COPY requirements.api.txt requirements.service.txt ./
 RUN pip install --no-cache-dir -r requirements.service.txt

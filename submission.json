@@ -1,0 +1,13 @@
+{
+  "roll_no": "21i-0735",
+  "repo_url": "https://github.com/CtrlAltHamza/nvda-21i-0735",
+  "challenge_path": "challenge.md",
+  "plan_path": "PLAN.md",
+  "compose_path": "compose.yaml",
+  "test_command": "docker compose run --rm --no-deps api python -m pytest -q",
+  "train_command": "docker compose run --rm --no-deps api python train.py --data /app/data/nvda.csv --version nvda-local",
+  "evidence_path": "evidence/",
+  "prompt_log_path": "prompts.jsonl",
+  "model_manifest_path": "evidence/model-manifest.json",
+  "ci_workflow_path": ".github/workflows/release.yml"
+}

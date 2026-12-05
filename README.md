@@ -61,6 +61,14 @@ Claude Code is available as a separate backup coding assistant through `Claude-B
 
 ## Git and evaluation evidence
 
-Commits are authored as `CtrlAltHamza`. The initial plan, two data versions, two MLflow runs, model gate, replay service, image publication, monitoring, and Slack alert integration have separate commits. CI runs tests and builds the image on pushes. [Workflow run 47492072870](https://github.com/CtrlAltHamza/nvda-21i-0735/actions/runs/47492072870) passed its tests, image build, and registry push. Later milestones will cover the individualized challenge and final submission metadata. The public repository is [CtrlAltHamza/nvda-21i-0735](https://github.com/CtrlAltHamza/nvda-21i-0735).
+Commits are authored as `CtrlAltHamza`. The initial plan, two data versions, two MLflow runs, model gate, replay service, image publication, monitoring, and Slack alert integration have separate commits. CI runs tests and builds the image on pushes. [Workflow run 47492072870](https://github.com/CtrlAltHamza/nvda-21i-0735/actions/runs/47492072870) passed its tests, image build, and registry push. The individualized challenge remains pending its prompt. The public repository is [CtrlAltHamza/nvda-21i-0735](https://github.com/CtrlAltHamza/nvda-21i-0735).
 
 The publication workflow reruns tests and builds the image before pushing `ghcr.io/ctrlalthamza/nvda-21i-0735:sha-<commit-sha>`. Main-branch builds also update `:latest`; a `v*.*.*` tag publishes its matching version tag. GitHub's workflow token supplies registry access, so the repository contains no registry password.
+
+## Architecture and evaluation
+
+The API process starts the replay listener only when `DATA_MODE=replay`. Its market client polls the instructor API, and the evidence store writes snapshots, decisions, exact submission payloads, attempts, and receipts to the mounted `evidence/runtime/` directory. A separate single-worker training executor handles drift-triggered candidate training so prediction submission proceeds first. The serving manifest points to a hash-verified model artifact. Prometheus scrapes API metrics, Alertmanager routes alerts, and Grafana provisions the dashboard from repository files. CI tests the same container entry point used locally and publishes a versioned image.
+
+The development dataset ends in 2018, so its held-out scores are historical estimates. Live replay skill and future outcomes are unknown until the instructor releases events. The service reports probabilities and can abstain on unsafe data or unavailable models. Model promotion uses the fixed quality gate in `DECISIONS.md`; it does not guarantee profitable or accurate future forecasts. Local runtime traces are persistent but excluded from Git because the instructor will collect them after replay.
+
+`submission.json` lists the required artifact locations and runnable commands. `prompts.jsonl` records selected actual AI interactions, including a failed test and its correction. `challenge.md` is pending the individualized prompt from the instructor. The final commit SHA must be submitted separately after all remaining work is pushed.

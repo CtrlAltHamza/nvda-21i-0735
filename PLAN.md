@@ -24,4 +24,5 @@ The instructor's replay URL, session ID, bearer token, and Slack destination are
 - [x] Trigger an API-down alert and verify one accepted Slack notification with zero failures.
 - [x] Exercise drift-triggered retraining and its quality gate with a shifted-volume mock replay; pass all 23 container tests.
 - [x] Save redacted Alertmanager-to-Slack delivery evidence without the webhook URL.
+- [x] Add required submission metadata, AI interaction evidence, architecture, and honest challenge status.
 - [ ] Complete challenge evidence and final submission metadata.

@@ -2,20 +2,27 @@
 
 import json
 import os
+import hmac
+import ipaddress
+import socket
 import threading
 from contextlib import asynccontextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
+from urllib.parse import urlsplit
 
+import httpx
 from fastapi import FastAPI, HTTPException, Response
+from fastapi.responses import HTMLResponse, RedirectResponse
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, generate_latest
+from pydantic import BaseModel
 
-from src.agent import ReplayAgent
+from src.agent import MarketClient, ReplayAgent
 from src.model import load_model
 from src.store import EvidenceStore
 
@@ -74,21 +81,99 @@ config = Config.from_env()
 metrics = Metrics()
 store = EvidenceStore(config.evidence_path)
 agent = None
+agent_lock = threading.Lock()
+
+
+class ConnectionInput(BaseModel):
+    setup_key: str
+    market_api_url: str
+    market_api_token: str
+    session_id: str
+
+
+def validate_connection_url(value):
+    parsed = urlsplit(value)
+    if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
+        raise ValueError("Use a public HTTPS base URL without credentials or query parameters")
+    try:
+        addresses = socket.getaddrinfo(parsed.hostname, parsed.port or 443)
+    except (OSError, ValueError) as exc:
+        raise ValueError("The instructor host could not be resolved") from exc
+    if not addresses or any(not ipaddress.ip_address(address[4][0]).is_global for address in addresses):
+        raise ValueError("The instructor host must be publicly reachable from AWS")
+    return value.rstrip("/")
+
+
+def start_replay():
+    global agent
+    with agent_lock:
+        if agent is not None:
+            return
+        agent = ReplayAgent(config, metrics)
+        threading.Thread(target=agent.run, name="market-replay", daemon=True).start()
 
 
 @asynccontextmanager
 async def lifespan(_app):
-    global agent
+    global agent, config
+    saved_connection = store.root / "connection.json"
+    if config.data_mode == "offline" and len(os.getenv("APP_SETUP_KEY", "")) >= 16 and saved_connection.exists():
+        connection = json.loads(saved_connection.read_text(encoding="utf-8"))
+        config = replace(config, data_mode="replay", **connection)
     if config.data_mode == "replay":
-        agent = ReplayAgent(config, metrics)
-        worker = threading.Thread(target=agent.run, name="market-replay", daemon=True)
-        worker.start()
+        start_replay()
     yield
     if agent is not None:
         agent.stop()
+        agent = None
 
 
 app = FastAPI(title="NVDA Market Intelligence", lifespan=lifespan)
+
+
+@app.get("/", include_in_schema=False)
+def home():
+    return RedirectResponse("/connect" if len(os.getenv("APP_SETUP_KEY", "")) >= 16 and config.data_mode == "offline" else "/docs")
+
+
+@app.get("/connect", response_class=HTMLResponse, include_in_schema=False)
+def connection_page():
+    if len(os.getenv("APP_SETUP_KEY", "")) < 16 or config.data_mode != "offline":
+        raise HTTPException(status_code=404)
+    return HTMLResponse(Path(__file__).with_name("connect.html").read_text(encoding="utf-8"), headers={"Cache-Control": "no-store"})
+
+
+@app.post("/connect", include_in_schema=False)
+def connect_instructor(values: ConnectionInput):
+    global config
+    setup_key = os.getenv("APP_SETUP_KEY", "")
+    if len(setup_key) < 16 or config.data_mode != "offline":
+        raise HTTPException(status_code=404)
+    if not hmac.compare_digest(values.setup_key, setup_key):
+        raise HTTPException(status_code=403, detail="Invalid setup key")
+    if not values.market_api_token.strip() or not values.session_id.strip():
+        raise HTTPException(status_code=422, detail="Token and session ID are required")
+    try:
+        url = validate_connection_url(values.market_api_url.strip())
+        probe = MarketClient(url, values.market_api_token)
+        try:
+            session = probe.get("/v1/session")
+        finally:
+            probe.client.close()
+    except (ValueError, OSError, httpx.HTTPError) as exc:
+        raise HTTPException(status_code=422, detail="Could not verify the instructor HTTPS API") from exc
+    if not isinstance(session, dict) or session.get("session_id") != values.session_id or session.get("symbol") != "NVDA" or session.get("mode") != "REPLAY":
+        raise HTTPException(status_code=422, detail="Session ID, symbol, or mode did not match")
+    connection = {"market_api_url": url, "market_api_token": values.market_api_token, "session_id": values.session_id}
+    with agent_lock:
+        if config.data_mode != "offline":
+            raise HTTPException(status_code=409, detail="Replay is already configured")
+        saved_connection = store.root / "connection.json"
+        store.write_json(saved_connection, connection)
+        saved_connection.chmod(0o600)
+        config = replace(config, data_mode="replay", **connection)
+    start_replay()
+    return {"message": "Connection verified. Replay listener started."}
 
 
 @app.get("/health")

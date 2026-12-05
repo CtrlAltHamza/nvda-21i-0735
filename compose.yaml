@@ -14,6 +14,7 @@ services:
       BARS_LIMIT: ${BARS_LIMIT:-750}
       EVIDENCE_PATH: ${EVIDENCE_PATH:-/app/evidence/runtime}
       MODEL_MANIFEST_PATH: ${MODEL_MANIFEST_PATH:-/app/evidence/model-manifest.json}
+      APP_SETUP_KEY: ${APP_SETUP_KEY:-}
     volumes:
       - ./evidence:/app/evidence
     ports:

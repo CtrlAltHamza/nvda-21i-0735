@@ -3,7 +3,7 @@ LABEL org.opencontainers.image.source="https://github.com/CtrlAltHamza/nvda-21i-
 WORKDIR /app
 COPY requirements.api.txt requirements.service.txt ./
 RUN pip install --no-cache-dir -r requirements.service.txt
-COPY app.py train.py promote.py ./
+COPY app.py train.py promote.py connect.html ./
 COPY src ./src
 COPY tests ./tests
 COPY data/dvc-store/files/md5/42/b763422347afac23e5491c4f9b03a7 ./data/nvda.csv

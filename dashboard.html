@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NVDA Market Intelligence · Operations</title>
+  <style>
+    :root { font-family: "Segoe UI", Inter, sans-serif; color: #18312d; background: #f4f5ef; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: inherit; }
+    header { background: #123d37; color: #f9faf3; padding: 20px max(24px, calc((100vw - 1320px) / 2)); }
+    .topline, .nav, .heading, .section-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .identity { display: flex; align-items: center; gap: 14px; }
+    .logo { display: grid; place-items: center; width: 43px; height: 43px; border-radius: 12px; background: #c7ecba; color: #163c2e; font-size: 18px; font-weight: 850; }
+    .identity strong { display: block; font-size: 17px; letter-spacing: -.02em; }
+    .identity small { display: block; margin-top: 3px; color: #b8d5cc; }
+    .nav { justify-content: flex-start; margin-top: 24px; gap: 27px; }
+    .nav a { color: #c5dad4; text-decoration: none; font-size: 13px; font-weight: 650; }
+    .nav a:hover, .nav a:focus-visible { color: white; text-decoration: underline; }
+    .status { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill { display: inline-flex; align-items: center; border: 1px solid #5a8a7a; border-radius: 100px; padding: 7px 11px; color: #d8eee6; font-size: 12px; font-weight: 700; }
+    .pill.good { background: #d4f5df; border-color: #d4f5df; color: #145b3c; }
+    .pill.bad { background: #ffe1d8; border-color: #ffe1d8; color: #8c3a26; }
+    main { max-width: 1320px; margin: auto; padding: 34px 24px 64px; }
+    .eyebrow { margin: 0 0 6px; color: #447568; text-transform: uppercase; letter-spacing: .14em; font-size: 11px; font-weight: 800; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 9px; font-size: clamp(28px, 3vw, 39px); letter-spacing: -.045em; }
+    h2 { margin-bottom: 0; font-size: 20px; letter-spacing: -.025em; }
+    h3 { margin-bottom: 10px; font-size: 15px; }
+    .intro { max-width: 640px; color: #56706a; line-height: 1.5; }
+    .action { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 16px; border-radius: 9px; background: #176e59; color: white; text-decoration: none; font-size: 13px; font-weight: 750; }
+    .action:hover { background: #0f5646; }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 27px; }
+    .tile, .panel, .tool { border: 1px solid #d8e0d8; border-radius: 15px; background: #fff; box-shadow: 0 4px 18px #274a2810; }
+    .tile { min-height: 122px; padding: 19px 20px; }
+    .tile .label { color: #60736d; font-size: 12px; font-weight: 650; }
+    .tile .value { margin: 11px 0 4px; font-size: 29px; line-height: 1; font-weight: 750; letter-spacing: -.04em; }
+    .tile .note { color: #76877f; font-size: 11px; }
+    .section-head { margin: 38px 0 15px; }
+    .section-head p { margin: 0; color: #76877f; font-size: 12px; }
+    .layout { display: grid; grid-template-columns: 1.25fr .75fr; gap: 14px; }
+    .panel { padding: 22px; min-width: 0; }
+    .panel .caption { color: #74847e; font-size: 12px; }
+    .prediction { display: flex; align-items: baseline; gap: 17px; padding-top: 16px; }
+    .prediction strong { font-size: 38px; letter-spacing: -.04em; }
+    .prediction span { color: #60736d; font-size: 14px; }
+    .details { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 27px; }
+    .details dt { color: #75867e; font-size: 11px; }
+    .details dd { margin: 5px 0 0; overflow-wrap: anywhere; font-size: 14px; font-weight: 680; }
+    .notice { display: flex; align-items: flex-start; gap: 12px; padding: 15px 17px; border-radius: 10px; color: #705522; background: #fff4da; line-height: 1.45; font-size: 13px; }
+    .notice::before { content: "!"; display: grid; place-items: center; flex: 0 0 22px; height: 22px; border-radius: 50%; background: #efd391; font-weight: 800; }
+    .ops { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .ops .panel { min-height: 180px; }
+    .ops-value { margin: 19px 0 6px; font-size: 27px; font-weight: 740; }
+    .ops p { margin-bottom: 0; color: #71827a; font-size: 12px; line-height: 1.45; }
+    .tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .tool { display: block; padding: 19px 20px; text-decoration: none; transition: transform .15s, border-color .15s; }
+    .tool:hover { transform: translateY(-2px); border-color: #6ba98f; }
+    .tool strong { display: block; font-size: 15px; }
+    .tool span { display: block; margin-top: 8px; color: #71827a; font-size: 12px; line-height: 1.4; }
+    .tool em { display: inline-block; margin-top: 17px; color: #17725a; font-size: 12px; font-style: normal; font-weight: 760; }
+    footer { margin-top: 35px; color: #788981; font-size: 12px; }
+    @media (max-width: 900px) { .metrics { grid-template-columns: repeat(2, 1fr); } .layout { grid-template-columns: 1fr; } .tools { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 580px) { header { padding: 18px 20px; } main { padding: 25px 18px 50px; } .topline, .heading { align-items: flex-start; flex-direction: column; } .nav { overflow-x: auto; white-space: nowrap; } .metrics, .ops, .tools { grid-template-columns: 1fr; } .tile { min-height: 100px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topline">
+      <div class="identity"><div class="logo" aria-hidden="true">N</div><div><strong>NVDA Market Intelligence</strong><small>21i-0735 · MLOps operations</small></div></div>
+      <div class="status"><span class="pill" id="health-pill">Checking API</span><span class="pill" id="mode-pill">Checking mode</span></div>
+    </div>
+    <nav class="nav" aria-label="Sections"><a href="#overview">Overview</a><a href="#operations">Operations</a><a href="#tools">Monitoring & tools</a></nav>
+  </header>
+  <main>
+    <section id="overview">
+      <div class="heading">
+        <div><p class="eyebrow">Live service</p><h1>Operations overview</h1><p class="intro">Track the model, replay agent, data quality, and training decisions from the running deployment.</p></div>
+        <a class="action" href="/connect">Connect instructor API</a>
+      </div>
+      <div class="metrics">
+        <div class="tile"><div class="label">Agent state</div><div class="value" id="agent-state">—</div><div class="note" id="last-action">Awaiting status</div></div>
+        <div class="tile"><div class="label">Serving model</div><div class="value" id="model-version">—</div><div class="note" id="trained-through">Training cutoff unavailable</div></div>
+        <div class="tile"><div class="label">Predictions</div><div class="value" id="predictions">—</div><div class="note" id="abstentions">Accepted predictions</div></div>
+        <div class="tile"><div class="label">Data validation failures</div><div class="value" id="validation-failures">—</div><div class="note">Rejected malformed snapshots</div></div>
+      </div>
+      <div class="section-head"><h2>Latest decision</h2><p id="updated-at">Updating</p></div>
+      <div class="layout">
+        <div class="panel">
+          <p class="caption">Next-session direction</p>
+          <div class="prediction"><strong id="direction">Awaiting replay</strong><span id="probability"></span></div>
+          <div class="details">
+            <div><dt>Event</dt><dd id="event-id">—</dd></div>
+            <div><dt>Receipt</dt><dd id="receipt-id">—</dd></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Replay connection</h3>
+          <div class="notice" id="connection-note">The instructor has not supplied this deployment with a replay session yet. Historical model and monitoring remain available.</div>
+        </div>
+      </div>
+    </section>
+    <section id="operations">
+      <div class="section-head"><h2>Data and model operations</h2></div>
+      <div class="ops">
+        <div class="panel"><h3>Drift detection</h3><div class="ops-value" id="drift">—</div><p>Latest data-shift decision from the replay agent.</p></div>
+        <div class="panel"><h3>Retraining</h3><div class="ops-value" id="retraining">—</div><p id="retraining-detail">Candidate outcomes will appear after replay.</p></div>
+        <div class="panel"><h3>Model quality</h3><div class="ops-value" id="brier">—</div><p>Historical test Brier score for the serving model.</p></div>
+      </div>
+    </section>
+    <section id="tools">
+      <div class="section-head"><h2>Monitoring and tools</h2></div>
+      <div class="tools">
+        <a class="tool" id="grafana-link" href="/grafana/"><strong>Grafana</strong><span>Prediction, drift, validation, retraining, and latency panels.</span><em>Open dashboard ↗</em></a>
+        <a class="tool" id="prometheus-link" href="/prometheus/"><strong>Prometheus</strong><span>Inspect live metrics and run PromQL queries.</span><em>Open metrics explorer ↗</em></a>
+        <a class="tool" href="/metrics"><strong>API metrics</strong><span>Raw Prometheus exposition from the service.</span><em>Open endpoint ↗</em></a>
+        <a class="tool" href="/docs"><strong>API documentation</strong><span>Health, readiness, prediction, and agent endpoints.</span><em>Open API ↗</em></a>
+        <a class="tool" href="http://localhost:9093" id="alertmanager-link"><strong>Alertmanager</strong><span>Local alert routing and Slack delivery status.</span><em>Open local tool ↗</em></a>
+        <a class="tool" href="http://localhost:16686" id="jaeger-link"><strong>Jaeger</strong><span>Local traces for the observability stack.</span><em>Open local tool ↗</em></a>
+      </div>
+    </section>
+    <footer>Values refresh every five seconds. Live event fields populate when the instructor replay begins.</footer>
+  </main>
+  <script>
+    const byId = (id) => document.getElementById(id);
+    const show = (id, value) => { byId(id).textContent = value ?? "—"; };
+    const isLocal = ["localhost", "127.0.0.1"].includes(location.hostname);
+    if (isLocal) {
+      byId("grafana-link").href = "http://localhost:3000/d/nvda-market-intelligence/nvda-market-intelligence";
+      byId("prometheus-link").href = "http://localhost:9090/graph?g0.expr=up%7Bjob%3D%22nvda-api%22%7D";
+    }
+    function metric(text, name) {
+      const line = text.split("\n").find((row) => row.startsWith(name + " ") || row.startsWith(name + "{"));
+      return line ? Number(line.trim().split(/\s+/).at(-1)) : 0;
+    }
+    async function json(path) {
+      const response = await fetch(path, {cache: "no-store"});
+      if (response.status === 404) return null;
+      if (!response.ok) throw new Error(path + " returned " + response.status);
+      return response.json();
+    }
+    async function refresh() {
+      try {
+        const [health, ready, status, prediction, metrics] = await Promise.all([
+          json("/health"), json("/ready"), json("/agent/status"), json("/prediction/latest"),
+          fetch("/metrics", {cache: "no-store"}).then((response) => response.text())
+        ]);
+        if (health.status !== "ok") throw new Error("API health check failed");
+        byId("health-pill").className = "pill good";
+        show("health-pill", ready?.ready ? "Healthy · model ready" : "Healthy · model unavailable");
+        show("mode-pill", (status.mode || "offline").toUpperCase() + " mode");
+        show("agent-state", status.state);
+        show("last-action", status.last_action ? "Last action " + status.last_action : "No replay event yet");
+        show("model-version", status.model_version);
+        show("trained-through", status.trained_through ? "Trained through " + status.trained_through : "Training cutoff unavailable");
+        show("predictions", metric(metrics, 'nvda_predictions_total{status="PREDICTED"}'));
+        show("abstentions", "Abstained " + metric(metrics, 'nvda_predictions_total{status="ABSTAINED"}'));
+        show("validation-failures", metric(metrics, "nvda_data_validation_failures_total"));
+        show("drift", status.drift_detected == null ? "Awaiting data" : status.drift_detected ? "Detected" : "Clear");
+        const promoted = metric(metrics, 'nvda_model_retrains_total{outcome="promoted"}');
+        const rejected = metric(metrics, 'nvda_model_retrains_total{outcome="rejected"}');
+        const failed = metric(metrics, 'nvda_model_retrains_total{outcome="failed"}');
+        show("retraining", promoted + rejected + failed);
+        show("retraining-detail", `Promoted ${promoted} · rejected ${rejected} · failed ${failed}`);
+        show("brier", status.test_brier == null ? null : Number(status.test_brier).toFixed(4));
+        if (prediction) {
+          show("direction", prediction.status === "PREDICTED" ? prediction.direction : "Abstained");
+          show("probability", prediction.probability_up == null ? "" : (prediction.probability_up * 100).toFixed(1) + "% probability of UP");
+          show("event-id", prediction.event_id);
+        } else {
+          show("event-id", status.last_event_id);
+        }
+        show("receipt-id", status.last_receipt_id);
+        if (status.mode === "replay") show("connection-note", "Replay is connected. New events and monitoring values will update automatically.");
+        show("updated-at", "Updated " + new Date().toLocaleTimeString());
+      } catch {
+        byId("health-pill").className = "pill bad";
+        show("health-pill", "Service unavailable");
+      }
+    }
+    refresh();
+    setInterval(refresh, 5000);
+  </script>
+</body>
+</html>

@@ -30,5 +30,6 @@ The instructor's replay URL, session ID, and bearer token are expected later. De
 - [x] Reconcile repaired snapshot outcomes and align retraining evidence with the actual label observation cutoff; verify data-quality cases and 26 container tests.
 - [x] Add a guarded one-time connection dialog for the later instructor replay, with remote-session verification and restart persistence.
 - [x] Deploy the connection dialog behind a CloudFront HTTPS URL; verify hosted health, readiness, form, and setup-key rejection.
+- [x] Add a distinct operations dashboard at the API root with real agent, model, quality, drift, retraining, and prediction values.
 - [ ] Encrypt the CloudFront-to-EC2 origin connection before entering real instructor tokens.
 - [ ] Complete challenge evidence and final submission metadata.

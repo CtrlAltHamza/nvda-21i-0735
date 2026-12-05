@@ -11,7 +11,7 @@ Individual MLOps open lab for roll number **21i-0735**. The [instructor specific
 | Supervised model | Past-only features, chronological evaluation, and probability output in `src/model.py` |
 | Experiments | Two genuine MLflow runs in `evidence/mlruns`; `nvda-v2` passed the Brier quality gate and is the serving model |
 | Replay service | Authenticated polling, prediction or abstention, persistent receipts, agent evidence, drift checks, and retraining in `src/agent.py` |
-| Inspection API | `/health`, `/ready`, `/prediction/latest`, `/agent/status`, and `/metrics` on port 8000 |
+| Inspection API | Operations dashboard at `/`, plus `/health`, `/ready`, `/prediction/latest`, `/agent/status`, and `/metrics` on port 8000 |
 | Deployment | Python 3.12 container, Docker Compose with persistent `evidence/` mount, and verified GHCR publication |
 | Monitoring | Prometheus scrape, three alert rules, and a provisioned six-panel Grafana dashboard |
 
@@ -33,7 +33,7 @@ Invoke-RestMethod http://localhost:8000/agent/status
 docker compose logs api
 ```
 
-The local API is available at http://localhost:8000/docs. `/prediction/latest` returns 404 until a prediction or abstention has been attempted. The replay agent stores raw snapshots and JSON Lines traces under persistent `evidence/runtime/`. That directory is ignored by Git. Never commit instructor tokens, Slack webhooks, or the live `.env`.
+The local operations dashboard is available at http://localhost:8000/ and the API documentation at http://localhost:8000/docs. The dashboard refreshes health, agent state, serving-model quality, prediction, drift, validation, and retraining values every five seconds. Empty replay fields reflect the absence of an instructor session. `/prediction/latest` returns 404 until a prediction or abstention has been attempted. The replay agent stores raw snapshots and JSON Lines traces under persistent `evidence/runtime/`. That directory is ignored by Git. Never commit instructor tokens, Slack webhooks, or the live `.env`.
 
 The image packages the current DVC data object at `/app/data/nvda.csv`, which is the same path used by container tests and offline training.
 

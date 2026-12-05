@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 
 import httpx
 from fastapi import FastAPI, HTTPException, Response
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 from opentelemetry.sdk.resources import Resource
@@ -133,7 +133,7 @@ app = FastAPI(title="NVDA Market Intelligence", lifespan=lifespan)
 
 @app.get("/", include_in_schema=False)
 def home():
-    return RedirectResponse("/connect" if len(os.getenv("APP_SETUP_KEY", "")) >= 16 and config.data_mode == "offline" else "/docs")
+    return HTMLResponse(Path(__file__).with_name("dashboard.html").read_text(encoding="utf-8"), headers={"Cache-Control": "no-store"})
 
 
 @app.get("/connect", response_class=HTMLResponse, include_in_schema=False)
@@ -206,13 +206,16 @@ def latest_prediction():
 def agent_status():
     current = store.status()
     manifest_path = Path(config.model_manifest_path)
-    version = json.loads(manifest_path.read_text(encoding="utf-8"))["model_version"] if manifest_path.exists() else None
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
     return {
         "roll_no": config.roll_no,
+        "mode": config.data_mode,
         "last_event_id": current.get("last_event_id"),
         "state": current.get("state", "OFFLINE" if config.data_mode == "offline" else "WAITING"),
         "last_action": current.get("last_action"),
-        "model_version": version,
+        "model_version": manifest.get("model_version"),
+        "trained_through": manifest.get("trained_through"),
+        "test_brier": manifest.get("metrics", {}).get("test", {}).get("brier"),
         "drift_detected": current.get("drift_detected"),
         "last_receipt_id": current.get("last_receipt_id"),
     }

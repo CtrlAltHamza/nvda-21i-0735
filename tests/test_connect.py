@@ -39,7 +39,7 @@ def test_connection_page_activates_replay_without_exposing_token(tmp_path, monke
     monkeypatch.setattr(service, "validate_connection_url", lambda url: url)
     client = TestClient(service.app)
 
-    assert "Connect instructor replay" in client.get("/").text
+    assert "Connect instructor replay" in client.get("/connect").text
     payload = {"setup_key": "wrong", "market_api_url": "https://instructor.example",
                "market_api_token": "private-test-token", "session_id": "session-1"}
     assert client.post("/connect", json=payload).status_code == 403

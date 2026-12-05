@@ -29,4 +29,6 @@ The instructor's replay URL, session ID, and bearer token are expected later. De
 - [x] Stop the EC2 instance after the user confirmed the public pages in their browser.
 - [x] Reconcile repaired snapshot outcomes and align retraining evidence with the actual label observation cutoff; verify data-quality cases and 26 container tests.
 - [x] Add a guarded one-time connection dialog for the later instructor replay, with remote-session verification and restart persistence.
+- [x] Deploy the connection dialog behind a CloudFront HTTPS URL; verify hosted health, readiness, form, and setup-key rejection.
+- [ ] Encrypt the CloudFront-to-EC2 origin connection before entering real instructor tokens.
 - [ ] Complete challenge evidence and final submission metadata.

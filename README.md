@@ -67,6 +67,12 @@ The instance uses a `t3.small` Amazon Linux 2023 image, a 20 GiB gp3 root volume
 
 The AWS project was on its active Free plan with $100 credits at the time of deployment. The stopped instance no longer incurs instance-hour charges, while its 20 GiB root volume remains allocated and can consume credits. Terminating it deletes that volume and on-instance runtime evidence.
 
+### Hosted instructor connection page
+
+The current connection demo runs on EC2 instance `i-0726ec3ffea1a53fe` in `ap-southeast-2`. Open [the HTTPS connection page](https://d3rh09nvha84qw.cloudfront.net/connect) to view the one-time setup form. The 48-character setup key is kept locally in ignored `.cache/setup-key.txt` and was supplied to the instance through private deployment user data. On 2026-12-05, the page returned HTTP 200, `/health` returned the correct roll number, `/ready` returned `nvda-v2`, and an invalid setup key received HTTP 403 through CloudFront. The instructor has not yet supplied the live replay URL, token, or session, so a real connection has not been tested.
+
+CloudFront secures the browser connection, while the current CloudFront-to-EC2 origin uses HTTP. This deployment therefore demonstrates the form and API only. Enable HTTPS on the origin before entering real instructor bearer tokens. The EC2 public IP is dynamic, so stopping the instance also requires updating the CloudFront origin to its new hostname after restart. CloudFront distribution `E3NIQ9QG800PPA` provides the browser URL. The older offline demo instance remains stopped.
+
 Claude Code is available as a separate backup coding assistant through `Claude-Backup.ps1`. It uses Anthropic API credit independently of Codex. The launcher requests the key at a hidden prompt and keeps it out of this repository.
 
 ## Git and evaluation evidence

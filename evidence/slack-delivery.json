@@ -1,0 +1,17 @@
+{
+  "test_date_utc": "2026-12-05",
+  "method": "Stopped the offline API, waited for the NvdaApiDown Prometheus rule, inspected the active Alertmanager alert, then restarted the API.",
+  "alert_name": "NvdaApiDown",
+  "prometheus_state_observed": "firing",
+  "alertmanager_state_observed": "active",
+  "alertmanager_slack_notifications_total_at_2026_12_05_07_48_17_utc": 2,
+  "alertmanager_slack_notification_failures_by_reason": {
+    "clientError": 0,
+    "contextCanceled": 0,
+    "contextDeadlineExceeded": 0,
+    "other": 0,
+    "serverError": 0
+  },
+  "interpretation": "Alertmanager recorded accepted Slack webhook notifications for the firing and resolved alert. The Slack channel message itself was not inspected from this session.",
+  "secret_handling": "The webhook URL is stored only in ignored .cache/slack-webhook.txt and is omitted from this record."
+}

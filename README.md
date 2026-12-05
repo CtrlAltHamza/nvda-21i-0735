@@ -1,5 +1,15 @@
 # MLOps classroom workspace
 
+## NVDA lab progress
+
+The instructor's [NVDA Market Intelligence specification](https://github.com/hammadmajeed/mlops_fall_26_open_lab) is the implementation contract. The supplied multi-symbol CSV is retained locally at `data/source/all_stocks_5yr.csv`. `extract_nvda.py` filters NVDA and validates the required six OHLCV columns. `data/nvda.csv` is DVC-tracked, and the repository-packaged `data/dvc-store` makes its data object recoverable from a fresh clone. The first DVC snapshot contains 1,000 chronological sessions. A later commit will expand it to the full 1,259 NVDA sessions to demonstrate data-version evolution.
+
+```powershell
+.\.venv\Scripts\python.exe extract_nvda.py --limit 1000
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Linux-Python.ps1 -m dvc pull
+.\.venv\Scripts\python.exe -m pytest tests/test_data.py -q
+```
+
 Double-click `Activity.cmd` to open PowerShell with Python, the local CLI tools, and the isolated Kubernetes configuration ready. The launcher starts Docker Desktop when needed. The workspace uses a portable Python 3.12 environment at `.venv`, with downloaded tools in `.tools` and reference assignments in `.references`.
 
 ```powershell

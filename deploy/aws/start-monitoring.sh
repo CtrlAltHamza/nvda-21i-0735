@@ -26,7 +26,7 @@ docker run -d --name nvda-grafana --restart unless-stopped --network nvda-monito
   -e GF_AUTH_ANONYMOUS_ENABLED=true \
   -e GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer \
   -e GF_SECURITY_ADMIN_PASSWORD="$(cat /opt/nvda-grafana-admin-password)" \
-  -v /opt/nvda/observability/grafana.yaml:/etc/grafana/provisioning/datasources/local.yaml:ro \
+  -v /opt/nvda/deploy/aws/grafana-datasource.yaml:/etc/grafana/provisioning/datasources/local.yaml:ro \
   -v /opt/nvda/observability/dashboards.yaml:/etc/grafana/provisioning/dashboards/local.yaml:ro \
   -v /opt/nvda/observability/nvda-dashboard.json:/var/lib/grafana/dashboards/nvda.json:ro \
   -v nvda-grafana:/var/lib/grafana \

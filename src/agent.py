@@ -204,7 +204,7 @@ class ReplayAgent:
             writer.writeheader()
             writer.writerows(bars)
         command = [sys.executable, "train.py", "--data", str(data_path), "--version", version, "--output", str(self.store.root)]
-        self.emit(session_id, event_id, "TRAIN", "STARTED", {"version": version, "data_path": str(data_path), "trigger_evidence_id": trigger_id, "label_cutoff": bars[-1]["date"]})
+        self.emit(session_id, event_id, "TRAIN", "STARTED", {"version": version, "data_path": str(data_path), "trigger_evidence_id": trigger_id, "label_cutoff": bars[-2]["date"]})
         try:
             result = subprocess.run(command, capture_output=True, text=True, timeout=300)
         except subprocess.TimeoutExpired:
@@ -302,7 +302,7 @@ class ReplayAgent:
         self.metrics.latency.observe(time.monotonic() - started)
         if drift_alert and bars is not None:
             trigger_id = drift_event["evidence_id"]
-            self.emit(session_id, event_id, "RETRAIN_REQUESTED", "QUEUED", {"trigger_evidence_id": trigger_id, "data_sha256": data_sha256, "label_cutoff": bars[-1]["date"]})
+            self.emit(session_id, event_id, "RETRAIN_REQUESTED", "QUEUED", {"trigger_evidence_id": trigger_id, "data_sha256": data_sha256, "label_cutoff": bars[-2]["date"]})
             if self.retrain_future is None or self.retrain_future.done():
                 self.retrain_future = self.executor.submit(self.retrain, session_id, event_id, bars, trigger_id)
             else:

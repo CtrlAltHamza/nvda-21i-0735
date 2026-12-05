@@ -1,4 +1,5 @@
 import json
+import shutil
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
@@ -44,9 +45,11 @@ class FakeClient:
 
 
 def make_agent(tmp_path, snapshot):
+    manifest_path = tmp_path / "model-manifest.json"
+    shutil.copyfile("evidence/model-manifest.json", manifest_path)
     config = SimpleNamespace(
         roll_no="21i-0735", data_mode="replay", market_api_url="http://mock", market_api_token="test",
-        session_id="local-test", evidence_path=str(tmp_path), model_manifest_path="evidence/model-manifest.json",
+        session_id="local-test", evidence_path=str(tmp_path), model_manifest_path=str(manifest_path),
         bars_limit=750, poll_seconds=5,
     )
     metric = Metric()
@@ -119,6 +122,29 @@ def test_volume_shift_is_measured_as_drift():
     result = drift_statistic(shifted)
     assert result["detected"]
     assert result["volume_ratio"] > result["threshold"]
+
+
+def test_drift_queues_retraining_and_records_gate(tmp_path):
+    bars = read_csv("data/nvda.csv")[-750:]
+    shifted = [*bars[:-20], *[{**bar, "volume": bar["volume"] * 4} for bar in bars[-20:]]]
+    session = make_session(shifted)
+    snapshot = {"session_id": session["session_id"], "event_id": session["event_id"], "as_of": session["as_of"], "bars": shifted}
+    agent, client = make_agent(tmp_path, snapshot)
+    agent.store.put_status(previous_drift_detected=False)
+
+    agent.process_open(session)
+    assert agent.retrain_future is not None
+    agent.retrain_future.result(timeout=120)
+
+    events = [json.loads(line) for line in (tmp_path / "agent_events.jsonl").read_text().splitlines()]
+    assert any(event["action"] == "DRIFT_CHECK" and event["outcome"] == "DETECTED" for event in events)
+    assert any(event["action"] == "RETRAIN_REQUESTED" for event in events)
+    assert any(event["action"] == "TRAIN" and event["outcome"] == "STARTED" for event in events)
+    assert any(event["action"] == "QUALITY_CHECK" for event in events)
+    assert any(event["action"] in ("PROMOTE", "REJECT") for event in events)
+    assert all(event["details"]["label_cutoff"] == shifted[-2]["date"] for event in events if event["action"] == "RETRAIN_REQUESTED")
+    assert client.predictions[0]["drift_detected"] is True
+    assert agent.store.event("local-test", "evt-1")["receipt"]["status"] == "ACCEPTED"
 
 
 def test_market_client_uses_bearer_authentication():

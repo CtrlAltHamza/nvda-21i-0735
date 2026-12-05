@@ -2,6 +2,7 @@
 .tools/
 .venv/
 .references/
+data/source/
 .env
 .env.*
 !.env.example

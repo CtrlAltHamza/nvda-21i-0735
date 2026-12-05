@@ -1,0 +1,21 @@
+# NVDA Market Intelligence development plan
+
+## Initial plan, 2026-12-05
+
+1. Inspect the supplied CSV, retain the original locally, extract NVDA's six contract columns, validate them, and version initial and expanded snapshots with DVC-compatible recoverable data.
+2. Build a chronological, leakage-safe supervised direction classifier. Compare it with a past-only frequency baseline, record genuine MLflow runs, and persist a versioned artifact with a promotion gate.
+3. Build the offline and replay service around the instructor's exact HTTP contracts. Persist received snapshots, decisions, submission payloads, attempts, and receipts before any network send. Test against a local mock.
+4. Add Compose persistence, automated tests, CI and GHCR publishing. Verify a clean build and startup with the documented commands.
+5. Expose required metrics and endpoints. Configure Prometheus, Grafana, and Alertmanager. Demonstrate a Slack alert once the approved webhook is available.
+6. Document model policy, deployment, limitations, evidence, AI interactions, and the individual challenge. Push each verified milestone.
+
+The instructor's replay URL, session ID, bearer token, and Slack destination are expected later. Development uses offline data and a local mock. AWS deployment will follow local verification if cloud deployment is confirmed.
+
+## Progress
+
+- [x] Read the instructor specification and inspect the supplied CSV schema.
+- [ ] Version the NVDA data and complete validation.
+- [ ] Train and evaluate the model with MLflow lineage.
+- [ ] Implement and test autonomous replay.
+- [ ] Verify deployment, CI, registry publishing, and monitoring.
+- [ ] Complete challenge evidence and final submission metadata.

@@ -9,7 +9,7 @@
 5. Expose required metrics and endpoints. Configure Prometheus, Grafana, and Alertmanager. Demonstrate a Slack alert once the approved webhook is available.
 6. Document model policy, deployment, limitations, evidence, AI interactions, and the individual challenge. Push each verified milestone.
 
-The instructor's replay URL, session ID, bearer token, and Slack destination are expected later. Development uses offline data and a local mock. AWS deployment will follow local verification if cloud deployment is confirmed.
+The instructor's replay URL, session ID, and bearer token are expected later. Development uses offline data and a local mock. Slack delivery was verified with a user-provided webhook, and the offline API is deployed on AWS after local verification.
 
 ## Progress
 
@@ -25,4 +25,5 @@ The instructor's replay URL, session ID, bearer token, and Slack destination are
 - [x] Exercise drift-triggered retraining and its quality gate with a shifted-volume mock replay; pass all 23 container tests.
 - [x] Save redacted Alertmanager-to-Slack delivery evidence without the webhook URL.
 - [x] Add required submission metadata, AI interaction evidence, architecture, and honest challenge status.
+- [x] Deploy the offline API on EC2 in `ap-southeast-2` and verify public health, readiness, model version, and API documentation.
 - [ ] Complete challenge evidence and final submission metadata.

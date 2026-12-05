@@ -8,13 +8,13 @@ The unmodified source SHA-256 is `6aea253cd19de60b568143991aaf1fa482456565c38920
 
 ## Service and deployment
 
-Docker Compose is the required evaluation entry point. The public HTTP API and the autonomous replay listener will run in the application service. Local persistent volumes will hold model state and evidence. AWS deployment, if used, will run the same Compose stack in the selected Region `ap-southeast-2` after local behavior passes. Cloud resources and their cost require explicit user direction.
+Docker Compose is the required local evaluation entry point. The public HTTP API and the autonomous replay listener run in the application service. Local persistent volumes hold model state and evidence. The user requested AWS deployment, so the verified offline API also runs in a single EC2 container in the selected Region `ap-southeast-2`. The EC2 bootstrap builds from this public repository and retains evidence on its root volume. The local Compose stack remains the monitoring and test environment.
 
 ## Pending decisions
 
 - The registered roll number is `21i-0735`. The required repository name is `nvda-21i-0735`.
 - Instructor replay URL, session ID, and individual bearer token.
-- Approved Slack destination and webhook for delivery evidence.
+- The Slack webhook has been configured locally and its delivery counters recorded. The webhook remains outside Git.
 - Individual engineering challenge issued during the lab.
 
 ## Prediction model and quality gate

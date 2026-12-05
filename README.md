@@ -57,6 +57,14 @@ To enable Slack notifications, save the workspace's Incoming Webhook URL as one 
 
 The AWS CLI uses profile `mlops-project` and selected Region `ap-southeast-2`. Check access with `aws sts get-caller-identity --profile mlops-project`. If authentication expires, run `aws login --region ap-southeast-2 --profile mlops-project`. No AWS credentials belong in this repository.
 
+### AWS demo deployment
+
+The offline API is running on EC2 instance `i-0d3d5abf36006f9d4` in the selected Region `ap-southeast-2`. Its current endpoints are [health](http://3.27.215.181/health), [readiness](http://3.27.215.181/ready), and [API documentation](http://3.27.215.181/docs). On 2026-12-05, the public checks returned `status=ok`, `roll_no=21i-0735`, `ready=true`, and `model_version=nvda-v2`. `/agent/status` returned `OFFLINE` because the instructor replay credentials have not been issued. The public IP can change if the instance is stopped and restarted.
+
+The instance uses a `t3.small` Amazon Linux 2023 image, a 20 GiB gp3 root volume, and a dedicated security group `sg-052882811f511382a`. Port 80 exposes the API. The deployment bootstrap in `deploy/aws/user-data.sh` clones this public repository, builds the container, and mounts its evidence directory so runtime output persists on the instance volume. The SSH recovery key is stored only in ignored `.cache/aws-nvda-21i-0735.pem`. SSH from this workstation timed out despite a source-IP-limited ingress rule, so remote shell access has not been verified. Do not place instructor credentials in user data or Git. This deployment serves the API; the Prometheus, Alertmanager, and Grafana stack remains on the workstation.
+
+The AWS project is on its active Free plan with $100 credits at the time of deployment. A running EC2 instance and its storage consume credits. Stop the instance with `aws ec2 stop-instances --instance-ids i-0d3d5abf36006f9d4 --region ap-southeast-2 --profile mlops-project` when the live demo is no longer needed. Terminating it deletes its root volume and on-instance runtime evidence.
+
 Claude Code is available as a separate backup coding assistant through `Claude-Backup.ps1`. It uses Anthropic API credit independently of Codex. The launcher requests the key at a hidden prompt and keeps it out of this repository.
 
 ## Git and evaluation evidence

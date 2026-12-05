@@ -21,5 +21,5 @@ The instructor's replay URL, session ID, bearer token, and Slack destination are
 - [x] Verify Compose startup, published API endpoints, container tests, and CI build.
 - [x] Verify versioned GHCR publication in workflow run 47492072870.
 - [x] Verify Prometheus scraping, alert rules, and the provisioned Grafana dashboard.
-- [ ] Verify Slack alert delivery.
+- [x] Trigger an API-down alert and verify one accepted Slack notification with zero failures.
 - [ ] Complete challenge evidence and final submission metadata.

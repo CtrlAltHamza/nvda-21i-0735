@@ -1,10 +1,24 @@
 groups:
-  - name: activity
+  - name: nvda
     rules:
-      - alert: ActivityApiDown
-        expr: up{job="activity-api"} == 0
+      - alert: NvdaApiDown
+        expr: up{job="nvda-api"} == 0
         for: 30s
         labels:
           severity: warning
         annotations:
-          summary: Prometheus cannot scrape the activity API
+          summary: Prometheus cannot scrape the NVDA API
+      - alert: NvdaDataQualityFailure
+        expr: increase(nvda_data_validation_failures_total[5m]) > 0
+        for: 0s
+        labels:
+          severity: warning
+        annotations:
+          summary: NVDA snapshot validation failed
+      - alert: NvdaDriftDetected
+        expr: nvda_drift_detected == 1
+        for: 0s
+        labels:
+          severity: warning
+        annotations:
+          summary: NVDA return-distribution drift detected

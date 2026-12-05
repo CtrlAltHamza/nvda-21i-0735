@@ -13,6 +13,7 @@ Individual MLOps open lab for roll number **21i-0735**. The [instructor specific
 | Replay service | Authenticated polling, prediction or abstention, persistent receipts, agent evidence, drift checks, and retraining in `src/agent.py` |
 | Inspection API | `/health`, `/ready`, `/prediction/latest`, `/agent/status`, and `/metrics` on port 8000 |
 | Deployment | Python 3.12 container, Docker Compose with persistent `evidence/` mount, and verified GHCR publication |
+| Monitoring | Prometheus scrape, three alert rules, and a provisioned six-panel Grafana dashboard |
 
 The supplied `all_stocks_5yr.csv` is copied to the ignored `data/source/` folder on this workstation. Its SHA-256 is `6aea253cd19de60b568143991aaf1fa482456565c389205658d236e595e716cf`. The Git repository contains the two DVC cache objects needed to reproduce `data/nvda.csv` without that original multi-symbol file. The serving model and its hash, data revision, MLflow run, cutoff, and metrics are in `evidence/model-manifest.json`. `PLAN.md` and `DECISIONS.md` document the sequence and fixed policies.
 
@@ -48,7 +49,9 @@ In offline mode, the API serves the local model and does not contact the instruc
 
 ## Local development tools
 
-`Activity.cmd` opens the prepared shell. `Linux-Python.ps1` uses the existing Ubuntu Python environment for DVC, scikit-learn, MLflow, and tests. The folder is openable in VS Code. Optional Docker, kind, Airflow, Prometheus, Grafana, Jaeger, OpenTelemetry, and Alertmanager tooling installed for the general MLOps activity remains available. This lab requires Compose and monitoring, while Kubernetes is bonus work. Monitoring configuration and Slack delivery evidence will be added as their own verified milestones.
+`Activity.cmd` opens the prepared shell. `Linux-Python.ps1` uses the existing Ubuntu Python environment for DVC, scikit-learn, MLflow, and tests. The folder is openable in VS Code. Optional Docker, kind, Airflow, Jaeger, and OpenTelemetry tooling installed for the general MLOps activity remains available. This lab requires Compose and monitoring, while Kubernetes is bonus work.
+
+Start the project monitoring stack with `docker compose up -d --no-build`. The local endpoints are [Grafana dashboard](http://localhost:3000/d/nvda-market-intelligence/nvda-market-intelligence), [Prometheus](http://localhost:9090), [Alertmanager](http://localhost:9093), [Jaeger](http://localhost:16686), and [API metrics](http://localhost:8000/metrics). Prometheus returned `up{job="nvda-api"}=1`, Grafana's API found the provisioned dashboard, and `promtool check rules` validated all three alerts on 2026-12-05. The dashboard panels cover predictions, data validation, drift, retraining, event latency, and submission failures. Slack delivery is the next separate milestone.
 
 The AWS CLI uses profile `mlops-project` and selected Region `ap-southeast-2`. Check access with `aws sts get-caller-identity --profile mlops-project`. If authentication expires, run `aws login --region ap-southeast-2 --profile mlops-project`. No AWS credentials belong in this repository.
 
@@ -56,6 +59,6 @@ Claude Code is available as a separate backup coding assistant through `Claude-B
 
 ## Git and evaluation evidence
 
-Commits are authored as `CtrlAltHamza`. The initial plan, two data versions, two MLflow runs, model gate, replay service, and image publication have separate commits. CI runs tests and builds the image on pushes. [Workflow run 47492072870](https://github.com/CtrlAltHamza/nvda-21i-0735/actions/runs/47492072870) passed its tests, image build, and registry push. Later milestones will verify monitoring, Slack alert delivery, the individualized challenge, and final submission metadata. The public repository is [CtrlAltHamza/nvda-21i-0735](https://github.com/CtrlAltHamza/nvda-21i-0735).
+Commits are authored as `CtrlAltHamza`. The initial plan, two data versions, two MLflow runs, model gate, replay service, image publication, and monitoring have separate commits. CI runs tests and builds the image on pushes. [Workflow run 47492072870](https://github.com/CtrlAltHamza/nvda-21i-0735/actions/runs/47492072870) passed its tests, image build, and registry push. Later milestones will verify Slack alert delivery, the individualized challenge, and final submission metadata. The public repository is [CtrlAltHamza/nvda-21i-0735](https://github.com/CtrlAltHamza/nvda-21i-0735).
 
 The publication workflow reruns tests and builds the image before pushing `ghcr.io/ctrlalthamza/nvda-21i-0735:sha-<commit-sha>`. Main-branch builds also update `:latest`; a `v*.*.*` tag publishes its matching version tag. GitHub's workflow token supplies registry access, so the repository contains no registry password.

@@ -40,6 +40,8 @@ services:
     image: grafana/grafana:12.1.1
     volumes:
       - ./observability/grafana.yaml:/etc/grafana/provisioning/datasources/local.yaml:ro
+      - ./observability/dashboards.yaml:/etc/grafana/provisioning/dashboards/local.yaml:ro
+      - ./observability/nvda-dashboard.json:/var/lib/grafana/dashboards/nvda.json:ro
       - grafana:/var/lib/grafana
     ports:
       - "127.0.0.1:3000:3000"

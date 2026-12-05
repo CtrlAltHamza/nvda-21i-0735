@@ -1,0 +1,25 @@
+{
+  "purpose": "Professional summaries of actual project requests for review. The verbatim interaction evidence is in prompts.jsonl.",
+  "prompts": [
+    {
+      "task": "Incremental implementation",
+      "original_user_request": "do not try to do all the activity in one go. complete one step/task at a time push it,update readme then move on to the next one",
+      "professional_summary": "Implement the MLOps lab in rubric order. Verify each milestone, update the README, and commit and push a logical change before proceeding."
+    },
+    {
+      "task": "Data quality and model lifecycle",
+      "original_user_request": "missing data, wrong data, drifts are handeled accordingly and according to the instructions. make sure every thing asked to do is completed and accurate and is precise and will get marks based on rubric.",
+      "professional_summary": "Validate missing and malformed OHLCV records, distinguish data-quality failures from drift, trigger retraining for actionable drift, and verify promotion or fallback against the instructor rubric."
+    },
+    {
+      "task": "Cloud operations dashboard",
+      "original_user_request": "i was wanting a page like this http://13.61.137.67:8000/ check and you will see. it should have all the things like grapfana and other tools in it also",
+      "professional_summary": "Provide a hosted operational dashboard with live API status, model and drift indicators, and working links to the monitoring tools."
+    },
+    {
+      "task": "Repository cleanup",
+      "original_user_request": "do not add anyting wedid not use and also remove it from github along with prompts.json file",
+      "professional_summary": "Remove unused lab scaffolding from the submitted repository while preserving the components exercised by the final application and its required evidence."
+    }
+  ]
+}

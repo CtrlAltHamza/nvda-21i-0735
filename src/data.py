@@ -9,6 +9,8 @@ FIELDS = ("date", "open", "high", "low", "close", "volume")
 
 
 def validate_bar(bar):
+    if not isinstance(bar, dict):
+        raise ValueError("bar must be a JSON object")
     if set(bar) != set(FIELDS):
         raise ValueError("bar must have exactly the six OHLCV fields")
     try:

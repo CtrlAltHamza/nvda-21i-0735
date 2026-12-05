@@ -1,12 +1,28 @@
-name: mlops-activity
+name: nvda-market-intelligence
 services:
   api:
-    image: mlops-activity-api:local
+    image: nvda-market-intelligence:local
     build: .
     environment:
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel:4318
+      ROLL_NO: ${ROLL_NO:-UNSET}
+      DATA_MODE: ${DATA_MODE:-offline}
+      DATASET_PATH: ${DATASET_PATH:-/data/nvda.csv}
+      MARKET_API_URL: ${MARKET_API_URL:-}
+      MARKET_API_TOKEN: ${MARKET_API_TOKEN:-}
+      SESSION_ID: ${SESSION_ID:-}
+      POLL_SECONDS: ${POLL_SECONDS:-5}
+      BARS_LIMIT: ${BARS_LIMIT:-750}
+      EVIDENCE_PATH: ${EVIDENCE_PATH:-/app/evidence/runtime}
+      MODEL_MANIFEST_PATH: ${MODEL_MANIFEST_PATH:-/app/evidence/model-manifest.json}
+    volumes:
+      - ./evidence:/app/evidence
     ports:
       - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/ready')"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
   prometheus:
     image: prom/prometheus:v3.5.0
     volumes:

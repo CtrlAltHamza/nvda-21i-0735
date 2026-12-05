@@ -10,6 +10,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -r requirements.api.txt pytest==8.4.2 httpx==0.28.1
+      - run: python -m pip install -r requirements.service.txt
+      - run: mkdir -p data && cp data/dvc-store/files/md5/42/b763422347afac23e5491c4f9b03a7 data/nvda.csv
       - run: python -m pytest -q
-      - run: docker build -t mlops-activity-api:ci .
+      - run: docker build -t nvda-market-intelligence:ci .

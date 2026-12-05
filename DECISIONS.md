@@ -12,7 +12,7 @@ Docker Compose is the required evaluation entry point. The public HTTP API and t
 
 ## Pending decisions
 
-- Exact registered roll number for repository name and API identity.
+- The registered roll number is `21i-0735`. The required repository name is `nvda-21i-0735`.
 - Instructor replay URL, session ID, and individual bearer token.
 - Approved Slack destination and webhook for delivery evidence.
 - Individual engineering challenge issued during the lab.
@@ -23,4 +23,10 @@ At the close of each visible session, the classifier uses only that session and 
 
 The fixed quality gate accepts a candidate when held-out test Brier score is no more than 0.005 above the historical UP-frequency baseline on that same test period. This tolerance allows small-sample noise while rejecting material degradation. The first 1,000-row candidate scored 0.255545 versus baseline 0.246063 and was rejected. The full 1,259-row candidate scored 0.243557 versus baseline 0.245942 and was promoted. The serving pointer is atomically replaced only after a passing gate and hash-verified artifact load. The rejected candidate remains in the MLflow and promotion evidence. This historical holdout is only a development estimate; replay outcomes remain unknown.
 
-Drift and retraining policy will be recorded when the autonomous implementation is verified.
+## Replay, drift, and recovery policy
+
+The listener polls the instructor session endpoint at its advertised interval and processes each new OPEN event once. It archives the raw bars response before validation, persists the exact decision envelope before POST, and retains the receipt and each attempt as JSON Lines. A repeated poll or restart uses the same stored envelope, so it cannot silently change a forecast. Invalid rows cause an INVALID_DATA abstention. Fewer than 21 valid bars cause an INSUFFICIENT_DATA abstention because the feature window cannot be built. Offline mode makes no central calls.
+
+A data-distribution alert compares the most recent 20 absolute log close returns against the preceding 60 returns. The same windows compare mean volume symmetrically. The maximum ratio above 1.6 is actionable. At least 81 valid bars are required for this check. A performance alert requires at least 10 matured forecast outcomes and fires when their mean Brier loss exceeds 0.35. These thresholds are fixed in source. Data validation failures are logged separately and do not constitute statistical drift.
+
+Each newly actionable alert queues retraining without blocking the event submission. At least 120 valid rows are required. If fewer are available, a blocked attempt is recorded and retraining remains pending for a later valid snapshot. The candidate uses the currently visible snapshot, excludes the last unlabeled row, records an MLflow run, and passes through the same fixed Brier quality gate. Promotion atomically changes the serving manifest after a verified artifact load. A rejected candidate leaves the incumbent model serving. All trigger, training, gate, promotion, rejection, and submission actions are stored locally and queued for central operational evidence.

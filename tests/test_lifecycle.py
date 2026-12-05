@@ -14,3 +14,12 @@ def test_rejection_keeps_serving_pointer(tmp_path):
 
 def test_quality_gate_accepts_measured_improvement():
     assert quality_gate({"metrics": {"test": {"brier": 0.24}, "baseline_test": {"brier": 0.25}}})["passed"]
+
+
+def test_passing_candidate_becomes_serving_model(tmp_path):
+    from pathlib import Path
+
+    serving = tmp_path / "serving.json"
+    candidate = Path("evidence/nvda-v2-manifest.json")
+    assert promote_candidate(candidate, serving)["passed"]
+    assert json.loads(serving.read_text(encoding="utf-8"))["model_version"] == "nvda-v2"

@@ -1,4 +1,12 @@
-**
-!app.py
-!requirements.api.txt
-!Dockerfile
+.git
+.env
+.venv
+.cache
+.tools
+.references
+.pytest_cache
+data/source
+evidence/mlruns
+evidence/runtime
+*.db
+__pycache__

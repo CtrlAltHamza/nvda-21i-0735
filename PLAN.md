@@ -26,4 +26,5 @@ The instructor's replay URL, session ID, and bearer token are expected later. De
 - [x] Save redacted Alertmanager-to-Slack delivery evidence without the webhook URL.
 - [x] Add required submission metadata, AI interaction evidence, architecture, and honest challenge status.
 - [x] Deploy the offline API on EC2 in `ap-southeast-2` and verify public health, readiness, model version, and API documentation.
+- [x] Stop the EC2 instance after the user confirmed the public pages in their browser.
 - [ ] Complete challenge evidence and final submission metadata.
